@@ -1,0 +1,58 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Рейтинг викладачів{% endblock %}
+
+{% block content %}
+    <h1 class="text-center mb-4">🏆 Рейтинг за {{ selected_year }} навчальний рік</h1>
+    <div class="d-flex justify-content-center mb-4">
+        <div class="btn-group shadow-sm" role="group">
+            <a href="?year={{ current_year }}" class="btn {% if selected_year == current_year %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Поточний рік ({{ current_year }})
+            </a>
+            <a href="?year={{ previous_year }}" class="btn {% if selected_year == previous_year %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Минулий рік ({{ previous_year }})
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Місце</th>
+                            <th>Викладач</th>
+                            <th>Посада</th>
+                            <th>Кафедра</th>
+                            <th>Загальний бал</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in teachers %}
+                        <tr>
+                            <td><strong>#{{ forloop.counter }}</strong></td>
+                            <td>
+                                <a href="{% url 'teacher_profile' teacher.pk %}" class="text-decoration-none fw-bold">
+                                    {{ teacher.last_name }} {{ teacher.first_name }} {{ teacher.middle_name }}
+                                </a>
+                            </td>
+                            <td>{{ teacher.position }}</td>
+                            <td>
+                                {% for dept in teacher.departments.all %}
+                                    {{ dept.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td><span class="badge bg-success fs-6">{{ teacher.total_score }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">Немає даних для відображення.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

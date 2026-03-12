@@ -1,0 +1,75 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Профіль викладача{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+        <a href="{% url 'leaderboard' %}" class="btn btn-outline-secondary mb-4">&larr; Назад до рейтингу</a>
+
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm text-center p-4">
+                    {% if teacher.profile_picture %}
+                        <img src="{{ teacher.profile_picture.url }}" class="img-fluid rounded-circle mb-3 mx-auto" alt="Фото" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 150px; height: 150px; font-size: 3rem;">
+                            {{ teacher.last_name|make_list|first }}
+                        </div>
+                    {% endif %}
+
+                    <h4 class="card-title">{{ teacher.last_name }} {{ teacher.first_name }} {{ teacher.middle_name }}</h4>
+                    <p class="text-muted mb-1">{{ teacher.position }}</p>
+                    {% if teacher.age %}
+                        <p class="text-muted small mb-1">Вік: {{ teacher.age }} років</p>
+                    {% endif %}
+                    <p class="text-muted small">
+                        Кафедри:
+                        {% for dept in teacher.departments.all %}
+                            {{ dept.name }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </p>
+                    <hr>
+                    <div class="badge bg-success fs-5 w-100 py-2">Загальний бал: {{ total_score }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Історія діяльності</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Дата</th>
+                                        <th>Категорія</th>
+                                        <th>Опис</th>
+                                        <th>Рік</th>
+                                        <th>Бал</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for record in records %}
+                                    <tr>
+                                        <td>{{ record.date|date:"d.m.Y" }}</td>
+                                        <td>{{ record.category.name }}</td>
+                                        <td>{{ record.description }}</td>
+                                        <td>{{ record.academic_year }}</td>
+                                        <td class="text-success fw-bold">+{{ record.scored_points }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">Немає записів про діяльність.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
