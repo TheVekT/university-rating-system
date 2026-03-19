@@ -4,14 +4,45 @@
 
 {% block content %}
     <h1 class="text-center mb-4">🏆 Рейтинг за {{ selected_year }} навчальний рік</h1>
-    <div class="d-flex justify-content-center mb-4">
+
+    <div class="d-flex flex-wrap justify-content-center mb-4 gap-3">
         <div class="btn-group shadow-sm" role="group">
-            <a href="?year={{ current_year }}" class="btn {% if selected_year == current_year %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            <a href="?year={{ current_year }}{% if selected_dept_id %}&department={{ selected_dept_id }}{% endif %}"
+               class="btn {% if selected_year == current_year %}btn-primary{% else %}btn-outline-primary{% endif %}">
                 Поточний рік ({{ current_year }})
             </a>
-            <a href="?year={{ previous_year }}" class="btn {% if selected_year == previous_year %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            <a href="?year={{ previous_year }}{% if selected_dept_id %}&department={{ selected_dept_id }}{% endif %}"
+               class="btn {% if selected_year == previous_year %}btn-primary{% else %}btn-outline-primary{% endif %}">
                 Минулий рік ({{ previous_year }})
             </a>
+        </div>
+
+        <div class="dropdown shadow-sm">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="departmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                {% if selected_dept_id %}
+                    {% for dept in departments %}
+                        {% if dept.id == selected_dept_id %}{{ dept.name }}{% endif %}
+                    {% endfor %}
+                {% else %}
+                    🏢 Усі кафедри
+                {% endif %}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="departmentDropdown" style="max-height: 300px; overflow-y: auto;">
+                <li>
+                    <a class="dropdown-item {% if not selected_dept_id %}active{% endif %}" href="?year={{ selected_year }}">
+                        🏢 Усі кафедри
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                {% for dept in departments %}
+                    <li>
+                        <a class="dropdown-item {% if dept.id == selected_dept_id %}active{% endif %}"
+                           href="?year={{ selected_year }}&department={{ dept.id }}">
+                            {{ dept.name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
     </div>
 
@@ -47,7 +78,9 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5" class="text-center">Немає даних для відображення.</td>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Немає даних для відображення за обраними критеріями.
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
